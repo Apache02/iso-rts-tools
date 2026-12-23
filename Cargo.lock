@@ -890,7 +890,7 @@ dependencies = [
 
 [[package]]
 name = "game-files"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "game-files",
  "ini",
@@ -936,7 +936,7 @@ dependencies = [
 
 [[package]]
 name = "gfx"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytemuck",
  "palette",
@@ -1083,7 +1083,7 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "hva"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hva",
 ]
@@ -1227,7 +1227,7 @@ dependencies = [
 
 [[package]]
 name = "ini"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "inout"
@@ -1442,7 +1442,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "map-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "egui",
@@ -1463,7 +1463,7 @@ dependencies = [
 
 [[package]]
 name = "mapfile"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64",
  "ini",
@@ -1507,7 +1507,7 @@ dependencies = [
 
 [[package]]
 name = "mix"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "blowfish",
  "mix",
@@ -2019,7 +2019,7 @@ dependencies = [
 
 [[package]]
 name = "palette"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "parking_lot"
@@ -2455,14 +2455,14 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "shp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "shp",
 ]
 
 [[package]]
 name = "shp-thumb"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "palette",
@@ -2472,7 +2472,7 @@ dependencies = [
 
 [[package]]
 name = "shp-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "egui",
@@ -2726,7 +2726,7 @@ dependencies = [
 
 [[package]]
 name = "thumbnail"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "palette",
  "png",
@@ -2783,7 +2783,7 @@ dependencies = [
 
 [[package]]
 name = "tmp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "tmp",
 ]
@@ -2980,7 +2980,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "viewer"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "egui",
  "egui-wgpu",
@@ -2993,7 +2993,7 @@ dependencies = [
 
 [[package]]
 name = "voxel-bake"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hva",
  "vxl",
@@ -3001,14 +3001,14 @@ dependencies = [
 
 [[package]]
 name = "vxl"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "vxl",
 ]
 
 [[package]]
 name = "vxl-thumb"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "palette",
@@ -3019,7 +3019,7 @@ dependencies = [
 
 [[package]]
 name = "vxl-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "egui",
