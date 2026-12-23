@@ -1,0 +1,71 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x86_64
+            packages: -p vxl-view -p shp-view -p vxl-thumb -p shp-thumb
+          - os: windows-latest
+            name: windows-x86_64
+            packages: -p vxl-view -p shp-view
+          # Off until someone has tried the viewers on macOS.
+          # - os: macos-latest
+          #   name: macos-arm64
+          #   packages: -p vxl-view -p shp-view
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update
+      # The gfx tests need a GPU adapter, which the runners lack.
+      - run: cargo test --workspace --exclude gfx
+      - run: cargo build --release ${{ matrix.packages }}
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp LICENSE README.md dist/
+          for program in vxl-view shp-view vxl-thumb shp-thumb; do
+            for file in "target/release/$program" "target/release/$program.exe"; do
+              if [ -f "$file" ]; then cp "$file" dist/; fi
+            done
+          done
+          if [ "$RUNNER_OS" = Linux ]; then
+            for thumb in vxl-thumb shp-thumb; do
+              # The same paths as in the repository, which the README files refer to.
+              mkdir -p "dist/apps/$thumb"
+              cp -r "apps/$thumb/README.md" "apps/$thumb/share" "dist/apps/$thumb/"
+            done
+          fi
+          if [ "$RUNNER_OS" = Windows ]; then
+            (cd dist && 7z a ../iso-rts-tools-${{ matrix.name }}.zip .)
+          else
+            tar -czf iso-rts-tools-${{ matrix.name }}.tar.gz -C dist .
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: iso-rts-tools-${{ matrix.name }}.*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" iso-rts-tools-* --repo "$GITHUB_REPOSITORY" --prerelease --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

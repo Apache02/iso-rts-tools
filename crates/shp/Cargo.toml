@@ -1,0 +1,12 @@
+[package]
+name = "shp"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+test-util = []
+
+[dev-dependencies]
+shp = { path = ".", features = ["test-util"] }

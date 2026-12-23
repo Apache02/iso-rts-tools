@@ -1,0 +1,19 @@
+[package]
+name = "shp-view"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+egui = "0.37"
+gfx = { path = "../../crates/gfx" }
+palette = { path = "../../crates/palette" }
+shp = { path = "../../crates/shp" }
+viewer = { path = "../../crates/viewer" }
+voxel-bake = { path = "../../crates/voxel-bake" }
+winit = "0.30.13"
+
+[dev-dependencies]
+shp = { path = "../../crates/shp", features = ["test-util"] }

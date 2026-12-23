@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=shp-thumb
+Exec=shp-thumb %i %o %s
+MimeType=image/x-shp-sprite;

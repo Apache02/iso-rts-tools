@@ -1,0 +1,15 @@
+[package]
+name = "viewer"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+egui = { version = "0.37", features = ["default_fonts"] }
+egui-wgpu = { version = "0.37", features = ["winit"] }
+egui-winit = "0.37"
+gfx = { path = "../gfx" }
+pollster = "1"
+wgpu = "30"
+winit = "0.30.13"

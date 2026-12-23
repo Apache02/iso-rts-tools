@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=vxl-thumb
+Exec=vxl-thumb %i %o %s
+MimeType=model/x-vxl;

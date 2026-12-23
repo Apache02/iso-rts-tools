@@ -1,0 +1,10 @@
+[package]
+name = "voxel-bake"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+hva = { path = "../hva" }
+vxl = { path = "../vxl" }

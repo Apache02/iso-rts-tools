@@ -1,0 +1,19 @@
+[package]
+name = "vxl-view"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+egui = "0.37"
+gfx = { path = "../../crates/gfx" }
+palette = { path = "../../crates/palette" }
+viewer = { path = "../../crates/viewer" }
+voxel-bake = { path = "../../crates/voxel-bake" }
+vxl = { path = "../../crates/vxl" }
+winit = "0.30.13"
+
+[dev-dependencies]
+vxl = { path = "../../crates/vxl", features = ["test-util"] }

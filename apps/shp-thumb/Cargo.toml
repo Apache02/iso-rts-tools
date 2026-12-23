@@ -1,0 +1,15 @@
+[package]
+name = "shp-thumb"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+palette = { path = "../../crates/palette" }
+shp = { path = "../../crates/shp" }
+thumbnail = { path = "../../crates/thumbnail" }
+
+[dev-dependencies]
+shp = { path = "../../crates/shp", features = ["test-util"] }
