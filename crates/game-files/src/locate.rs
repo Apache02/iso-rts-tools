@@ -211,6 +211,14 @@ mod tests {
         }
     }
 
+    /// Whether a message names the settings file in `dir`, in whatever case: on Windows the file
+    /// opens by the name looked for, elsewhere by the one it has.
+    fn names_settings(message: &str, dir: &Path) -> bool {
+        let file = dir.join(SETTINGS_FILE);
+        let file = file.to_str().unwrap().to_lowercase();
+        message.to_lowercase().contains(&file)
+    }
+
     impl Drop for Folder {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
@@ -290,10 +298,7 @@ mod tests {
             vera_dir: None,
         };
         let message = locate(&places).unwrap_err().to_string();
-        assert!(
-            message.contains(working_dir.join("Vera.ini").to_str().unwrap()),
-            "{message}"
-        );
+        assert!(names_settings(&message, &working_dir), "{message}");
     }
 
     #[test]
@@ -308,10 +313,7 @@ mod tests {
         };
         let message = locate(&places).unwrap_err().to_string();
         assert!(message.contains("/no/such/game"), "{message}");
-        assert!(
-            message.contains(working_dir.join("Vera.ini").to_str().unwrap()),
-            "{message}"
-        );
+        assert!(names_settings(&message, &working_dir), "{message}");
         places.flag = Some("/other".into());
         let message = locate(&places).unwrap_err().to_string();
         assert!(message.contains("/other"), "{message}");
