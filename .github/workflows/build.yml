@@ -4,7 +4,21 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    # Not looked at when a tag is pushed.
+    paths-ignore: &no-code ["**.md", install.sh]
   pull_request:
+    paths-ignore: *no-code
+  # Builds the archives without a release.
+  workflow_dispatch:
+
+# A newer push replaces the run before it; releases always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  # Pushes to main and pull requests are only tested.
+  PACKAGE: ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' }}
 
 jobs:
   build:
@@ -27,10 +41,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup update stable --no-self-update
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Other runs can read only the caches of main.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # The gfx tests need a GPU adapter, which the runners lack.
       - run: cargo test --workspace --exclude gfx
-      - run: cargo build --release ${{ matrix.packages }}
+      - if: env.PACKAGE == 'true'
+        run: cargo build --release ${{ matrix.packages }}
       - name: Package
+        if: env.PACKAGE == 'true'
         shell: bash
         run: |
           mkdir -p dist
@@ -53,12 +73,13 @@ jobs:
             tar -czf iso-rts-tools-${{ matrix.name }}.tar.gz -C dist .
           fi
       - uses: actions/upload-artifact@v4
+        if: env.PACKAGE == 'true'
         with:
           name: ${{ matrix.name }}
           path: iso-rts-tools-${{ matrix.name }}.*
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     permissions:
