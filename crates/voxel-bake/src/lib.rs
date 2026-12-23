@@ -11,6 +11,23 @@ use vxl::{Model, Section};
 /// A section's placement: rotation in the first three columns, translation in the last.
 pub type Transform = [[f32; 4]; 3];
 
+/// How far a tilting unit leans on a ramp, in degrees.
+pub const SLOPE_DEGREES: f32 = 27.5;
+/// The highest ramp type a unit leans on; double ramps and the rest keep it level.
+const LAST_TILTING_RAMP: u8 = 16;
+/// The direction of each tilting ramp's axis, in degrees clockwise from screen right, ramps 1
+/// to 16. From WorldAlteringEditor (CnCNet, by the WorldAlteringEditor authors, GPL-3.0),
+/// `VxlRenderer.SlopeAxisZAngles`.
+const RAMP_AXIS_DEGREES: [f32; LAST_TILTING_RAMP as usize] = [
+    135.0, -135.0, -45.0, 45.0, 180.0, -90.0, 0.0, 90.0, 180.0, -90.0, 0.0, 90.0, 180.0, -90.0,
+    0.0, 90.0,
+];
+/// Map facings per full turn.
+const MAP_FACINGS: u32 = 256;
+/// The bake facing of map facing 0 (north, screen up-right): bake facing 0 points up and bake
+/// facings run clockwise.
+const MAP_NORTH_BAKE_FACING: u32 = FACINGS as u32 / 8;
+
 /// Which normals lighting uses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Normals {
@@ -38,6 +55,8 @@ pub struct View {
     pub pitch: f32,
     pub facing: u8,
     pub pixels_per_voxel: u32,
+    /// The ramp type of the cell the model stands on; ramps 1 to 16 tilt it, 0 is level.
+    pub ramp: u8,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -60,6 +79,9 @@ pub struct Frame {
     pub color: Vec<u8>,
     pub normal: Vec<[u8; 3]>,
     pub depth: Vec<f32>,
+    /// Per pixel, the screen row of the drawn voxel's ground point (straight below it) relative
+    /// to `origin`, in pixels; 0 where nothing is drawn.
+    pub ground: Vec<f32>,
 }
 
 /// The placement of section `index`: frame 0 of `hva` when it has that section, its
@@ -94,6 +116,43 @@ fn voxel_center_with(section: &Section, transform: &Transform, pos: [u8; 3]) -> 
     }
     world[1] *= MODEL_Y_SIGN;
     world
+}
+
+/// The direction of a ramp's tilt axis on the ground, a unit vector in world space; `None` for
+/// a level cell or a ramp a unit does not lean on.
+pub fn ramp_axis(ramp: u8) -> Option<[f32; 2]> {
+    if ramp == 0 || ramp > LAST_TILTING_RAMP {
+        return None;
+    }
+    let angle = RAMP_AXIS_DEGREES[usize::from(ramp - 1)].to_radians();
+    let (s, c) = GAME_YAW.sin_cos();
+    // Screen right on the ground is (c, -s), away from the viewer is (-s, -c); the angle turns
+    // clockwise from screen right.
+    let (sin_a, cos_a) = angle.sin_cos();
+    Some([cos_a * c + sin_a * s, -cos_a * s + sin_a * c])
+}
+
+/// `point` leaned as a unit on `ramp` leans: turned by [`SLOPE_DEGREES`] about the ramp's
+/// axis through the origin; unchanged on a level cell.
+pub fn tilt_point(ramp: u8, point: [f32; 3]) -> [f32; 3] {
+    let Some([ax, ay]) = ramp_axis(ramp) else {
+        return point;
+    };
+    // Turned the way that raises the side towards the top of the ramp.
+    let (sin, cos) = (-SLOPE_DEGREES).to_radians().sin_cos();
+    let axis = [ax, ay, 0.0];
+    let [px, py, pz] = point;
+    let cross = [ay * pz, -ax * pz, ax * py - ay * px];
+    let along = ax * px + ay * py;
+    [0, 1, 2].map(|i| point[i] * cos + cross[i] * sin + axis[i] * along * (1.0 - cos))
+}
+
+/// The bake facing (0 to [`FACINGS`] − 1) of a map facing: 0 is north, which points up-right
+/// on screen, and facings turn clockwise, 256 to a full turn.
+pub fn bake_facing(map_facing: u8) -> u8 {
+    let step = MAP_FACINGS / u32::from(FACINGS);
+    let rounded = (u32::from(map_facing) + step / 2) / step;
+    ((rounded + MAP_NORTH_BAKE_FACING) % u32::from(FACINGS)) as u8
 }
 
 fn rotate(m: &Transform, v: [f32; 3]) -> [f32; 3] {
@@ -191,6 +250,7 @@ struct Splat {
     left: i64,
     top: i64,
     view_z: f32,
+    ground: f32,
     normal: [u8; 3],
     color: u8,
 }
@@ -200,13 +260,21 @@ pub fn bake(prepared: &Prepared, visible: &[bool], view: View) -> Frame {
     let side = (VOXEL_SIDE_FACTOR * ppv as f32).ceil() as i64;
     let angle = (FACING_ZERO_DEGREES + view.facing as f32 * 360.0 / FACINGS as f32).to_radians();
     let (sin, cos) = angle.sin_cos();
-    let turn = |v: [f32; 3]| [v[0] * cos - v[1] * sin, v[0] * sin + v[1] * cos, v[2]];
+    let turn = |v: [f32; 3]| {
+        tilt_point(
+            view.ramp,
+            [v[0] * cos - v[1] * sin, v[0] * sin + v[1] * cos, v[2]],
+        )
+    };
     let half = MAX_FRAME_SIZE as i64 / 2;
 
     let mut splats = Vec::new();
     for (voxels, _) in prepared.sections.iter().zip(visible).filter(|(_, on)| **on) {
         for voxel in voxels {
-            let [sx, sy, view_z] = project(turn(voxel.position), view.yaw, view.pitch);
+            let position = turn(voxel.position);
+            let [sx, sy, view_z] = project(position, view.yaw, view.pitch);
+            let [ground_x, ground_y, _] = position;
+            let ground = project([ground_x, ground_y, 0.0], view.yaw, view.pitch)[1] * ppv as f32;
             let left = (sx * ppv as f32).round() as i64 - side / 2;
             let top = (sy * ppv as f32).round() as i64 - side / 2;
             if left + side <= -half || left >= half || top + side <= -half || top >= half {
@@ -216,6 +284,7 @@ pub fn bake(prepared: &Prepared, visible: &[bool], view: View) -> Frame {
                 left: left.max(-half),
                 top: top.max(-half),
                 view_z,
+                ground,
                 normal: encode_normal(turn(voxel.normal)),
                 color: voxel.color,
             });
@@ -233,6 +302,7 @@ pub fn bake(prepared: &Prepared, visible: &[bool], view: View) -> Frame {
             color: Vec::new(),
             normal: Vec::new(),
             depth: Vec::new(),
+            ground: Vec::new(),
         };
     };
     let right = |s: &Splat| (s.left + side).min(half);
@@ -246,6 +316,7 @@ pub fn bake(prepared: &Prepared, visible: &[bool], view: View) -> Frame {
     let mut color = vec![0u8; area];
     let mut normal = vec![[0u8; 3]; area];
     let mut depth = vec![f32::INFINITY; area];
+    let mut ground = vec![0.0f32; area];
     for splat in &splats {
         for y in splat.top..bottom(splat) {
             for x in splat.left..right(splat) {
@@ -254,6 +325,7 @@ pub fn bake(prepared: &Prepared, visible: &[bool], view: View) -> Frame {
                     depth[pixel] = splat.view_z;
                     color[pixel] = splat.color;
                     normal[pixel] = splat.normal;
+                    ground[pixel] = splat.ground;
                 }
             }
         }
@@ -265,6 +337,7 @@ pub fn bake(prepared: &Prepared, visible: &[bool], view: View) -> Frame {
         color,
         normal,
         depth,
+        ground,
     }
 }
 

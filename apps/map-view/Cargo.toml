@@ -1,0 +1,32 @@
+[package]
+name = "map-view"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+egui = "0.37"
+game-files = { path = "../../crates/game-files" }
+gfx = { path = "../../crates/gfx" }
+hva = { path = "../../crates/hva" }
+ini = { path = "../../crates/ini" }
+mapfile = { path = "../../crates/mapfile" }
+mix = { path = "../../crates/mix" }
+shp = { path = "../../crates/shp" }
+tmp = { path = "../../crates/tmp" }
+viewer = { path = "../../crates/viewer" }
+voxel-bake = { path = "../../crates/voxel-bake" }
+vxl = { path = "../../crates/vxl" }
+wgpu = "30"
+winit = "0.30.13"
+
+[dev-dependencies]
+game-files = { path = "../../crates/game-files", features = ["test-util"] }
+hva = { path = "../../crates/hva", features = ["test-util"] }
+mapfile = { path = "../../crates/mapfile", features = ["test-util"] }
+mix = { path = "../../crates/mix", features = ["test-util"] }
+shp = { path = "../../crates/shp", features = ["test-util"] }
+tmp = { path = "../../crates/tmp", features = ["test-util"] }
+vxl = { path = "../../crates/vxl", features = ["test-util"] }

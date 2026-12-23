@@ -57,6 +57,7 @@ fn view() -> View {
         pitch: GAME_PITCH,
         facing: 0,
         pixels_per_voxel: 2,
+        ramp: 0,
     }
 }
 

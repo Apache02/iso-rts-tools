@@ -205,6 +205,11 @@ impl Graphics {
         self.depth_view = create_depth_view(&self.device, self.config.width, self.config.height);
     }
 
+    /// The colour format of the window's surface.
+    pub fn color_format(&self) -> wgpu::TextureFormat {
+        self.config.format
+    }
+
     pub fn viewport(&self) -> [u32; 2] {
         [self.config.width, self.config.height]
     }
@@ -244,6 +249,24 @@ impl Graphics {
 
     /// Draws the scene, then the panel over it, and presents the result.
     pub fn present(&mut self, panel: Panel, scene: &gfx::Scene) {
+        self.present_with(panel, |renderer, device, queue, encoder, color, depth| {
+            renderer.draw(device, queue, encoder, color, depth, scene)
+        });
+    }
+
+    /// Like `present`, but `draw` records the scene into the frame's colour and depth views.
+    pub fn present_with(
+        &mut self,
+        panel: Panel,
+        draw: impl FnOnce(
+            &mut gfx::Renderer,
+            &wgpu::Device,
+            &wgpu::Queue,
+            &mut wgpu::CommandEncoder,
+            &wgpu::TextureView,
+            &wgpu::TextureView,
+        ),
+    ) {
         // Texture updates must be applied even when this frame cannot be drawn,
         // or egui loses them and panics when they are dropped.
         let mut output = panel.output;
@@ -254,14 +277,25 @@ impl Graphics {
                     .update_texture(&self.device, &self.queue, *id, delta);
             }
         }
-        self.draw(output, scene);
+        self.draw(output, draw);
         for id in &textures.free {
             self.egui_renderer.free_texture(id);
         }
         textures.clear();
     }
 
-    fn draw(&mut self, output: egui::FullOutput, scene: &gfx::Scene) {
+    fn draw(
+        &mut self,
+        output: egui::FullOutput,
+        draw_scene: impl FnOnce(
+            &mut gfx::Renderer,
+            &wgpu::Device,
+            &wgpu::Queue,
+            &mut wgpu::CommandEncoder,
+            &wgpu::TextureView,
+            &wgpu::TextureView,
+        ),
+    ) {
         let texture = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(texture)
             | wgpu::CurrentSurfaceTexture::Suboptimal(texture) => texture,
@@ -276,13 +310,13 @@ impl Graphics {
         };
         let view = texture.texture.create_view(&Default::default());
         let mut encoder = self.device.create_command_encoder(&Default::default());
-        self.renderer.draw(
+        draw_scene(
+            &mut self.renderer,
             &self.device,
             &self.queue,
             &mut encoder,
             &view,
             &self.depth_view,
-            scene,
         );
 
         let context = self.egui_state.egui_ctx().clone();

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the viewers and thumbnailers from a GitHub release for the current user.
+# Installs the viewers and thumbnailers a GitHub release has, for the current user.
 #
 #   curl -fsSL https://raw.githubusercontent.com/Apache02/iso-rts-tools/main/install.sh | sh
 #
@@ -9,7 +9,7 @@ set -eu
 
 REPO=Apache02/iso-rts-tools
 ARCHIVE=iso-rts-tools-linux-x86_64.tar.gz
-PROGRAMS="vxl-view shp-view vxl-thumb shp-thumb"
+PROGRAMS="vxl-view shp-view map-view vxl-thumb shp-thumb"
 
 fail() {
     echo "install.sh: $*" >&2
@@ -46,20 +46,31 @@ main() {
     mkdir "$tmp/files"
     tar -xzf "$tmp/$ARCHIVE" -C "$tmp/files"
 
-    # Before anything is replaced: a system older than the build cannot run it.
+    # Older releases lack the programs added since.
+    programs=
     for program in $PROGRAMS; do
+        if [ -f "$tmp/files/$program" ]; then
+            programs="${programs:+$programs }$program"
+        else
+            echo "$version has no $program"
+        fi
+    done
+    [ -n "$programs" ] || fail "$ARCHIVE of $version has no programs"
+
+    # Before anything is replaced: a system older than the build cannot run it.
+    for program in $programs; do
         "$tmp/files/$program" --version >/dev/null ||
             fail "$program does not run on this system; nothing was installed"
     done
 
-    for program in $PROGRAMS; do
+    for program in $programs; do
         install -Dm755 "$tmp/files/$program" "$bin/$program"
-    done
-    for thumb in vxl-thumb shp-thumb; do
-        for file in "$tmp/files/apps/$thumb/share"/*/*.thumbnailer; do
+        # The thumbnailers have files for the file manager too.
+        [ -d "$tmp/files/apps/$program/share" ] || continue
+        for file in "$tmp/files/apps/$program/share"/*/*.thumbnailer; do
             install -Dm644 "$file" "$share/thumbnailers/${file##*/}"
         done
-        for file in "$tmp/files/apps/$thumb/share"/mime/packages/*.xml; do
+        for file in "$tmp/files/apps/$program/share"/mime/packages/*.xml; do
             install -Dm644 "$file" "$share/mime/packages/${file##*/}"
         done
     done
@@ -71,7 +82,7 @@ main() {
     # File managers do not retry files whose thumbnails failed before.
     rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/thumbnails/fail"
 
-    echo "Installed in $bin: $PROGRAMS"
+    echo "Installed in $bin: $programs"
     case ":$PATH:" in
         *":$bin:"*) ;;
         *) echo "$bin is not on your PATH: add it, or log out and in again" ;;

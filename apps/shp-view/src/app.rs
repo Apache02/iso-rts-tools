@@ -148,6 +148,7 @@ impl App {
                 pitch: GAME_PITCH,
                 facing: 0,
                 pixels_per_voxel: zoom,
+                ramp: 0,
             },
             pan: [pan[0] + panel.shift[0], pan[1] + panel.shift[1]],
             viewport: graphics.viewport(),

@@ -22,6 +22,7 @@ impl ViewerState {
                 pitch: GAME_PITCH,
                 facing: 0,
                 pixels_per_voxel: INITIAL_ZOOM,
+                ramp: 0,
             },
             visible: vec![true; section_count],
             pan: [0.0, 0.0],

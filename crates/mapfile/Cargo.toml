@@ -1,0 +1,16 @@
+[package]
+name = "mapfile"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+test-util = []
+
+[dependencies]
+base64 = "0.22"
+ini = { path = "../ini" }
+
+[dev-dependencies]
+mapfile = { path = ".", features = ["test-util"] }

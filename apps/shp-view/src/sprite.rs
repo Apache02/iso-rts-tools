@@ -28,5 +28,6 @@ pub fn frame(canvas: &[u8], size: [u16; 2], zoom: u32) -> Frame {
         color,
         normal: vec![UP; pixels],
         depth: vec![NEAREST; pixels],
+        ground: vec![0.0; pixels],
     }
 }

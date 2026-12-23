@@ -88,6 +88,7 @@ fn render(model: &vxl::Model, palette: &palette::Palette, size: u32, facing: u8)
         pitch: GAME_PITCH,
         facing,
         pixels_per_voxel,
+        ramp: 0,
     };
     // Baking at one pixel per voxel first gives the size to bake at for a sharp result.
     let probe = voxel_bake::bake(&prepared, &visible, view(1));

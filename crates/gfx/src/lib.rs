@@ -1,5 +1,11 @@
 //! Draws baked voxel frames and the ground grid with wgpu.
 
+pub mod border;
+pub mod labels;
+pub mod shrink;
+pub mod sprites;
+pub mod terrain;
+
 use bytemuck::{Pod, Zeroable};
 use voxel_bake::{Frame, View, project};
 

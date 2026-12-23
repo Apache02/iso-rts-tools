@@ -29,10 +29,10 @@ jobs:
           # The oldest image on offer: programs need at least the glibc they were built with.
           - os: ubuntu-22.04
             name: linux-x86_64
-            packages: -p vxl-view -p shp-view -p vxl-thumb -p shp-thumb
+            packages: -p vxl-view -p shp-view -p map-view -p vxl-thumb -p shp-thumb
           - os: windows-latest
             name: windows-x86_64
-            packages: -p vxl-view -p shp-view
+            packages: -p vxl-view -p shp-view -p map-view
           # Off until someone has tried the viewers on macOS.
           # - os: macos-latest
           #   name: macos-arm64
@@ -55,7 +55,7 @@ jobs:
         run: |
           mkdir -p dist
           cp LICENSE README.md dist/
-          for program in vxl-view shp-view vxl-thumb shp-thumb; do
+          for program in vxl-view shp-view map-view vxl-thumb shp-thumb; do
             for file in "target/release/$program" "target/release/$program.exe"; do
               if [ -f "$file" ]; then cp "$file" dist/; fi
             done

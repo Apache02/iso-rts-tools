@@ -1,0 +1,22 @@
+[package]
+name = "game-files"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+test-util = ["mix/test-util"]
+
+[dependencies]
+ini = { path = "../ini" }
+mapfile = { path = "../mapfile" }
+mix = { path = "../mix" }
+palette = { path = "../palette" }
+shp = { path = "../shp" }
+tmp = { path = "../tmp" }
+
+[dev-dependencies]
+game-files = { path = ".", features = ["test-util"] }
+shp = { path = "../shp", features = ["test-util"] }
+tmp = { path = "../tmp", features = ["test-util"] }

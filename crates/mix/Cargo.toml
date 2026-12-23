@@ -1,0 +1,16 @@
+[package]
+name = "mix"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+test-util = []
+
+[dependencies]
+blowfish = "0.10"
+num-bigint = "0.5"
+
+[dev-dependencies]
+mix = { path = ".", features = ["test-util"] }
