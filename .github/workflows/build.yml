@@ -12,7 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # The oldest image on offer: programs need at least the glibc they were built with.
+          - os: ubuntu-22.04
             name: linux-x86_64
             packages: -p vxl-view -p shp-view -p vxl-thumb -p shp-thumb
           - os: windows-latest
