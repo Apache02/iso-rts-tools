@@ -14,6 +14,17 @@ The Windows builds have been tried under Wine only. Reports are welcome.
 
 No game files are included: bring your own.
 
+## Installing
+
+On Linux (x86_64), this installs the newest release, thumbnailers included, into `~/.local`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Apache02/iso-rts-tools/main/install.sh | sh
+```
+
+For Windows, download the archive from the
+[releases](https://github.com/Apache02/iso-rts-tools/releases).
+
 ## Using the viewers
 
 Drop a file on the open window, pass it on the command line, or (on Windows) drop it on
